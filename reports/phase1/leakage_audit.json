@@ -1,0 +1,414 @@
+{
+  "data_source": "synthetic",
+  "columns": [
+    {
+      "column": "prospect_id",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.00017988846914912754,
+      "n_unique": 5559,
+      "single_feature_auc": null,
+      "decision": "exclude",
+      "reason": "Identifier, not a property of the lead."
+    },
+    {
+      "column": "lead_number",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.00017988846914912754,
+      "n_unique": 5559,
+      "single_feature_auc": null,
+      "decision": "exclude",
+      "reason": "Identifier, not a property of the lead."
+    },
+    {
+      "column": "lead_origin",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.5340888649037596,
+      "n_unique": 5,
+      "single_feature_auc": 0.5868348539022754,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "lead_source",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.3241590214067278,
+      "n_unique": 13,
+      "single_feature_auc": 0.6034771659769287,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "do_not_email",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.9257060622414103,
+      "n_unique": 2,
+      "single_feature_auc": 0.5127021015360069,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "do_not_call",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.9991005576542543,
+      "n_unique": 2,
+      "single_feature_auc": 0.5077497902585608,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 99.9% of rows."
+    },
+    {
+      "column": "total_visits",
+      "kind": "numeric",
+      "missing_share": 0.01529051987767584,
+      "top_value_share": 0.1921208850512682,
+      "n_unique": 30,
+      "single_feature_auc": 0.501454971075476,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "total_time_spent_on_website",
+      "kind": "numeric",
+      "missing_share": 0.0,
+      "top_value_share": 0.1951789890268034,
+      "n_unique": 1335,
+      "single_feature_auc": 0.6186377300309067,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "page_views_per_visit",
+      "kind": "numeric",
+      "missing_share": 0.01529051987767584,
+      "top_value_share": 0.1921208850512682,
+      "n_unique": 521,
+      "single_feature_auc": 0.5034974757814394,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "last_activity",
+      "kind": "categorical",
+      "missing_share": 0.0061162079510703364,
+      "top_value_share": 0.39989206691851054,
+      "n_unique": 11,
+      "single_feature_auc": 0.7354331384423654,
+      "decision": "exclude",
+      "reason": "Leakage: Latest activity at export time. It includes sales actions such as 'SMS Sent' and 'Had a Phone Conversation', which happen after the lead is worked."
+    },
+    {
+      "column": "country",
+      "kind": "categorical",
+      "missing_share": 0.30922827846735024,
+      "top_value_share": 0.6697247706422018,
+      "n_unique": 11,
+      "single_feature_auc": 0.5303226872718536,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "specialization",
+      "kind": "categorical",
+      "missing_share": 0.373808238891887,
+      "top_value_share": 0.373808238891887,
+      "n_unique": 18,
+      "single_feature_auc": 0.5083916234665284,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "how_did_you_hear",
+      "kind": "categorical",
+      "missing_share": 0.7888109372189243,
+      "top_value_share": 0.7888109372189243,
+      "n_unique": 9,
+      "single_feature_auc": 0.5075951618737516,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "current_occupation",
+      "kind": "categorical",
+      "missing_share": 0.2944774239971218,
+      "top_value_share": 0.599388379204893,
+      "n_unique": 6,
+      "single_feature_auc": 0.645397931165761,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "what_matters_most",
+      "kind": "categorical",
+      "missing_share": 0.28818132757690235,
+      "top_value_share": 0.7105594531390538,
+      "n_unique": 3,
+      "single_feature_auc": 0.599114964339888,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "search",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.9987407807159561,
+      "n_unique": 2,
+      "single_feature_auc": 0.507866320812479,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 99.9% of rows."
+    },
+    {
+      "column": "magazine",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "newspaper_article",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "x_education_forums",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "newspaper",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "digital_advertisement",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.9994603345925526,
+      "n_unique": 2,
+      "single_feature_auc": 0.5076453262774162,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 99.9% of rows."
+    },
+    {
+      "column": "through_recommendations",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.9991005576542543,
+      "n_unique": 2,
+      "single_feature_auc": 0.5076016018985464,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 99.9% of rows."
+    },
+    {
+      "column": "receive_course_updates",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "tags",
+      "kind": "categorical",
+      "missing_share": 0.33675121424716675,
+      "top_value_share": 0.33675121424716675,
+      "n_unique": 9,
+      "single_feature_auc": 0.9422022688410722,
+      "decision": "exclude",
+      "reason": "Leakage: Current status written by the sales team (e.g. 'Will revert after reading the email', 'Closed by ...', 'Lost to ...'). Only exists after contact."
+    },
+    {
+      "column": "lead_quality",
+      "kind": "categorical",
+      "missing_share": 0.5114229177909696,
+      "top_value_share": 0.5114229177909696,
+      "n_unique": 5,
+      "single_feature_auc": 0.7267269028171787,
+      "decision": "exclude",
+      "reason": "Leakage: Quality judgement by the employee assigned to the lead, made while working it."
+    },
+    {
+      "column": "supply_chain_updates",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "dm_content_updates",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "lead_profile",
+      "kind": "categorical",
+      "missing_share": 0.7267494153624753,
+      "top_value_share": 0.7267494153624753,
+      "n_unique": 5,
+      "single_feature_auc": 0.6262131650918659,
+      "decision": "exclude",
+      "reason": "Leakage: Profile level assigned by the company; the timing is unknown and likely after qualification, so it is treated as unsafe."
+    },
+    {
+      "column": "city",
+      "kind": "categorical",
+      "missing_share": 0.40277028242489654,
+      "top_value_share": 0.40277028242489654,
+      "n_unique": 6,
+      "single_feature_auc": 0.5147357257867269,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "asym_activity_index",
+      "kind": "categorical",
+      "missing_share": 0.46860946213347726,
+      "top_value_share": 0.46860946213347726,
+      "n_unique": 3,
+      "single_feature_auc": 0.5173849486180927,
+      "decision": "exclude",
+      "reason": "Leakage: Index assigned by the company from the lead's activity; timing unknown."
+    },
+    {
+      "column": "asym_profile_index",
+      "kind": "categorical",
+      "missing_share": 0.46860946213347726,
+      "top_value_share": 0.46860946213347726,
+      "n_unique": 3,
+      "single_feature_auc": 0.5625030166431934,
+      "decision": "exclude",
+      "reason": "Leakage: Index assigned by the company from the lead's profile; timing unknown."
+    },
+    {
+      "column": "asym_activity_score",
+      "kind": "numeric",
+      "missing_share": 0.46860946213347726,
+      "top_value_share": 0.46860946213347726,
+      "n_unique": 12,
+      "single_feature_auc": 0.5415413460438182,
+      "decision": "exclude",
+      "reason": "Leakage: Score assigned by the company from the lead's activity; timing unknown."
+    },
+    {
+      "column": "asym_profile_score",
+      "kind": "numeric",
+      "missing_share": 0.46860946213347726,
+      "top_value_share": 0.46860946213347726,
+      "n_unique": 15,
+      "single_feature_auc": 0.5683485932545418,
+      "decision": "exclude",
+      "reason": "Leakage: Score assigned by the company from the lead's profile; timing unknown."
+    },
+    {
+      "column": "agree_pay_by_cheque",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 1.0,
+      "n_unique": 1,
+      "single_feature_auc": 0.5075343544817421,
+      "decision": "exclude",
+      "reason": "Near-constant: one value covers 100.0% of rows."
+    },
+    {
+      "column": "free_interview_guide",
+      "kind": "categorical",
+      "missing_share": 0.0,
+      "top_value_share": 0.708041014570966,
+      "n_unique": 2,
+      "single_feature_auc": 0.5004240925801695,
+      "decision": "keep",
+      "reason": "Known when a new lead arrives."
+    },
+    {
+      "column": "last_notable_activity",
+      "kind": "categorical",
+      "missing_share": 0.002338550098938658,
+      "top_value_share": 0.39989206691851054,
+      "n_unique": 12,
+      "single_feature_auc": 0.7143676817591924,
+      "decision": "exclude",
+      "reason": "Leakage: Same problem as last_activity: recorded at export time, not scoring time."
+    }
+  ],
+  "impact": {
+    "with_leaky": {
+      "roc_auc": 0.9837619238724415,
+      "capture_at_20": 0.5322338830584707,
+      "features": [
+        "total_visits",
+        "total_time_spent_on_website",
+        "page_views_per_visit",
+        "asym_activity_score",
+        "asym_profile_score",
+        "lead_origin",
+        "lead_source",
+        "do_not_email",
+        "last_activity",
+        "country",
+        "specialization",
+        "how_did_you_hear",
+        "current_occupation",
+        "what_matters_most",
+        "tags",
+        "lead_quality",
+        "lead_profile",
+        "city",
+        "asym_activity_index",
+        "asym_profile_index",
+        "free_interview_guide",
+        "last_notable_activity"
+      ]
+    },
+    "without_leaky": {
+      "roc_auc": 0.794555050138315,
+      "capture_at_20": 0.4122938530734633,
+      "features": [
+        "total_visits",
+        "total_time_spent_on_website",
+        "page_views_per_visit",
+        "lead_origin",
+        "lead_source",
+        "do_not_email",
+        "country",
+        "specialization",
+        "how_did_you_hear",
+        "current_occupation",
+        "what_matters_most",
+        "city",
+        "free_interview_guide"
+      ]
+    }
+  }
+}

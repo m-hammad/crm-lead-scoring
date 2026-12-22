@@ -1,0 +1,246 @@
+"""Phase 5 load test: run Locust against POST /v1/score and write reports/phase5/load_test.*
+
+    uv run python scripts/load_test.py                       # 20 users, 60 seconds
+    uv run python scripts/load_test.py --users 50 --duration 120
+
+Needs the stack running (docker compose up). The numbers depend on this machine, so the report
+records its CPU, memory and the resources Docker Desktop gives its containers.
+
+The requests send client-a's own leads. The API stores every prediction, and the monitoring
+job compares a company's recent predictions with its training leads, so made-up leads would
+look like drift and raise an alert at the next check.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
+
+import httpx
+
+from leadscore.config import Settings, get_settings
+from leadscore.data.load import load_dataset
+from leadscore.data.tenants import assign_tenants
+from leadscore.scoring import clean_attributes
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "reports" / "phase5"
+TENANT = "client-a"
+
+
+def tenant_leads(settings: Settings, slug: str) -> list[dict]:
+    """The company's leads as a CRM would send them (the known fields that have a value): the
+    leads of the dataset the system was seeded with, assigned to companies as the seeding does.
+
+    Prepared here, before Locust starts, because the app's imports are slow (see
+    scripts/locustfile.py for why Locust must start without them)."""
+    dataset = load_dataset(settings, synthetic=not settings.data_path.exists())
+    assignment = assign_tenants(dataset.frame, seed=settings.random_seed)
+    rows = dataset.frame[assignment == slug].to_dict(orient="records")
+    return [clean_attributes(row) for row in rows]
+
+
+def _run(command: list[str]) -> str:
+    try:
+        return subprocess.run(
+            command, capture_output=True, text=True, timeout=60, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def machine_specs() -> dict:
+    specs: dict = {
+        "os": platform.platform(),
+        "logical_cpus": os.cpu_count(),
+        "python": platform.python_version(),
+    }
+    if sys.platform == "win32":
+        query = (
+            "$c = Get-CimInstance Win32_Processor | Select-Object -First 1; "
+            "$m = Get-CimInstance Win32_ComputerSystem; "
+            '"$($c.Name.Trim())|$($c.NumberOfCores)|$($m.TotalPhysicalMemory)"'
+        )
+        parts = _run(["powershell", "-NoProfile", "-Command", query]).split("|")
+        if len(parts) == 3:
+            specs["cpu"] = parts[0]
+            specs["physical_cores"] = int(parts[1])
+            specs["memory_gb"] = round(int(parts[2]) / 1024**3, 1)
+    elif Path("/proc/cpuinfo").exists():
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                specs["cpu"] = line.split(":", 1)[1].strip()
+                break
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal"):
+                specs["memory_gb"] = round(int(line.split()[1]) / 1024**2, 1)
+                break
+    docker = _run(
+        [
+            "docker",
+            "info",
+            "--format",
+            "{{.NCPU}}|{{.MemTotal}}|{{.ServerVersion}}|{{.OperatingSystem}}",
+        ]
+    ).split("|")
+    if len(docker) == 4:
+        specs["docker"] = {
+            "cpus": int(docker[0]),
+            "memory_gb": round(int(docker[1]) / 1024**3, 1),
+            "server_version": docker[2],
+            "operating_system": docker[3],
+        }
+    return specs
+
+
+def read_stats(csv_path: Path) -> dict:
+    with csv_path.open(newline="", encoding="utf-8") as handle:
+        rows = {row["Name"]: row for row in csv.DictReader(handle)}
+    row = rows.get("POST /v1/score") or rows["Aggregated"]
+    count = int(row["Request Count"])
+    failures = int(row["Failure Count"])
+    rate = float(row["Requests/s"])
+    return {
+        "requests": count,
+        "failures": failures,
+        "failure_rate": round(failures / count, 4) if count else None,
+        "requests_per_second": round(rate, 1),
+        # Locust's rate is requests / (last request - first request), so this is how long
+        # requests were actually sent: a check that the run lasted as long as asked.
+        "seconds_with_requests": round(count / rate, 1) if rate else None,
+        "p50_ms": float(row["50%"]),
+        "p95_ms": float(row["95%"]),
+        "p99_ms": float(row["99%"]),
+        "average_ms": round(float(row["Average Response Time"]), 1),
+        "max_ms": round(float(row["Max Response Time"])),
+    }
+
+
+def write_markdown(payload: dict, path: Path) -> None:
+    s, m = payload["results"], payload["machine"]
+    docker = m.get("docker") or {}
+    lines = [
+        "# Load test: POST /v1/score",
+        "",
+        f"Generated by `scripts/load_test.py` at {payload['generated_at']}. Raw Locust output: "
+        "`locust_stats.csv` in this folder.",
+        "",
+        f"**Setup:** {payload['users']} simulated CRM clients sending requests back to back "
+        f"(no wait between requests) for {payload['duration_seconds']} seconds, against "
+        f"`{payload['host']}`. Each request scores one of {payload['tenant']}'s own leads (a "
+        f"simulated company; {payload['leads_available']:,} leads to pick from) and stores the "
+        f"prediction. The API runs in Docker ({payload['api_workers']} uvicorn workers); the "
+        "load generator runs on the same machine, so both compete for the CPU.",
+        "",
+        "| Requests | Failures | Throughput | p50 | p95 | p99 | Max | Time with requests |",
+        "|---|---|---|---|---|---|---|---|",
+        f"| {s['requests']:,} | {s['failures']} | {s['requests_per_second']} req/s "
+        f"| {s['p50_ms']:g} ms | {s['p95_ms']:g} ms | {s['p99_ms']:g} ms | {s['max_ms']} ms "
+        f"| {s['seconds_with_requests']} s |",
+        "",
+        "**Machine:** "
+        + ", ".join(
+            str(x)
+            for x in [
+                m.get("cpu"),
+                f"{m.get('physical_cores', '?')} cores / {m.get('logical_cpus')} threads",
+                f"{m.get('memory_gb', '?')} GB RAM",
+                m.get("os"),
+            ]
+            if x
+        )
+        + ".",
+        "",
+        f"**Docker:** {docker.get('cpus', '?')} CPUs and {docker.get('memory_gb', '?')} GB "
+        f"available to containers ({docker.get('operating_system', 'unknown')}, "
+        f"engine {docker.get('server_version', '?')}).",
+        "",
+        "Locust reports percentiles rounded to its histogram buckets (2 significant digits).",
+    ]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--host", default="http://localhost:8000")
+    parser.add_argument("--users", type=int, default=20)
+    parser.add_argument("--spawn-rate", type=int, default=10)
+    parser.add_argument("--duration", type=int, default=60, help="seconds")
+    parser.add_argument("--api-workers", type=int, default=2, help="for the report only")
+    args = parser.parse_args()
+
+    try:
+        health = httpx.get(f"{args.host}/health", timeout=10)
+        health.raise_for_status()
+    except httpx.HTTPError as exc:
+        print(f"The API at {args.host} is not healthy ({exc}). Start it: docker compose up")
+        return 1
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    command = [
+        sys.executable, "-m", "locust",
+        "-f", str(ROOT / "scripts" / "locustfile.py"),
+        "--headless", "--only-summary",
+        "--host", args.host,
+        "--users", str(args.users),
+        "--spawn-rate", str(args.spawn_rate),
+        "--run-time", f"{args.duration}s",
+        "--csv", str(OUT / "locust"),
+    ]  # fmt: skip
+    settings = get_settings()
+    api_key = settings.tenant_keys().get(TENANT)
+    if not api_key:
+        print(f"No API key for {TENANT} in TENANT_API_KEYS. Create .env: uv run leadscore init-env")
+        return 1
+    leads = tenant_leads(settings, TENANT)
+    print(
+        f"Running Locust: {args.users} users for {args.duration}s against {args.host}, "
+        f"sending {TENANT}'s {len(leads):,} leads ..."
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        leads_file = Path(tmp) / "leads.json"
+        leads_file.write_text(json.dumps(leads), encoding="utf-8")
+        env = {**os.environ, "LOADTEST_API_KEY": api_key, "LOADTEST_LEADS_FILE": str(leads_file)}
+        finished = subprocess.run(command, cwd=ROOT, check=False, env=env)
+    stats_file = OUT / "locust_stats.csv"
+    if not stats_file.exists():
+        print("Locust wrote no statistics; see its output above.")
+        return 1
+    for extra in ("locust_stats_history.csv", "locust_failures.csv", "locust_exceptions.csv"):
+        (OUT / extra).unlink(missing_ok=True)  # keep the summary only
+
+    payload = {
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "endpoint": "POST /v1/score",
+        "host": args.host,
+        "users": args.users,
+        "spawn_rate": args.spawn_rate,
+        "duration_seconds": args.duration,
+        "tenant": TENANT,
+        "leads_available": len(leads),
+        "api_workers": args.api_workers,
+        "results": read_stats(stats_file),
+        "machine": machine_specs(),
+        "locust_exit_code": finished.returncode,
+    }
+    (OUT / "load_test.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    write_markdown(payload, OUT / "load_test.md")
+    r = payload["results"]
+    print(
+        f"{r['requests']:,} requests, {r['failures']} failures, {r['requests_per_second']} req/s, "
+        f"p50 {r['p50_ms']:g} ms, p95 {r['p95_ms']:g} ms, p99 {r['p99_ms']:g} ms. "
+        "Report: reports/phase5/load_test.md"
+    )
+    return 0 if r["failures"] == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

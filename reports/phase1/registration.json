@@ -1,0 +1,37 @@
+{
+  "id": 1,
+  "scope": "global",
+  "action": "gate",
+  "accepted": true,
+  "challenger_version": "1",
+  "champion_before": null,
+  "champion_after": "1",
+  "reasons": [
+    "No current champion: the first model is promoted."
+  ],
+  "metrics": {
+    "decided_on": "validation",
+    "held_out_leads": 1784,
+    "gate_passed": true,
+    "champion": null,
+    "challenger": {
+      "n": 1784,
+      "base_rate": 0.37387892376681614,
+      "roc_auc": 0.794555050138315,
+      "pr_auc": 0.7086731393655884,
+      "brier": 0.1753340186477506,
+      "log_loss": 0.5248105119571586,
+      "capture_at_10": 0.2383808095952024,
+      "capture_at_20": 0.4122938530734633,
+      "capture_at_30": 0.5502248875562219,
+      "capture_ceiling_at_20": 0.5349325337331334,
+      "lift_at_20": 2.0614692653673163
+    },
+    "challenger_kind": "lightgbm",
+    "train_fraction": 1.0,
+    "label_noise": 0.0,
+    "data_source": "synthetic"
+  },
+  "note": "Phase 1: baseline training.",
+  "created_at": "2026-12-19T03:26:40.530474+00:00"
+}

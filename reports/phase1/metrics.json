@@ -1,0 +1,283 @@
+{
+  "data_source": "synthetic",
+  "generated_at": "2026-12-17T01:17:05+00:00",
+  "selected_model": "lightgbm",
+  "selection_rule": "validation capture@20%, then PR-AUC",
+  "features": [
+    "total_visits",
+    "total_time_spent_on_website",
+    "page_views_per_visit",
+    "lead_origin",
+    "lead_source",
+    "do_not_email",
+    "country",
+    "specialization",
+    "how_did_you_hear",
+    "current_occupation",
+    "what_matters_most",
+    "city",
+    "free_interview_guide"
+  ],
+  "band_thresholds": {
+    "hot": 0.6780588000467739,
+    "warm": 0.30855431438122144
+  },
+  "candidates": {
+    "logreg": {
+      "validation": {
+        "n": 1784,
+        "base_rate": 0.37387892376681614,
+        "roc_auc": 0.7736165489323378,
+        "pr_auc": 0.6943005135512366,
+        "brier": 0.18062098374560429,
+        "log_loss": 0.5413537869210571,
+        "capture_at_10": 0.23238380809595202,
+        "capture_at_20": 0.4107946026986507,
+        "capture_at_30": 0.5427286356821589,
+        "capture_ceiling_at_20": 0.5349325337331334,
+        "lift_at_20": 2.0539730134932532
+      },
+      "calibration": {
+        "brier_raw": 0.18062098374560429,
+        "brier_calibrated_cv": 0.1803164343325432,
+        "used": 0.0
+      }
+    },
+    "lightgbm": {
+      "validation": {
+        "n": 1784,
+        "base_rate": 0.37387892376681614,
+        "roc_auc": 0.794555050138315,
+        "pr_auc": 0.7086731393655884,
+        "brier": 0.1753340186477506,
+        "log_loss": 0.5248105119571586,
+        "capture_at_10": 0.2383808095952024,
+        "capture_at_20": 0.4122938530734633,
+        "capture_at_30": 0.5502248875562219,
+        "capture_ceiling_at_20": 0.5349325337331334,
+        "lift_at_20": 2.0614692653673163
+      },
+      "calibration": {
+        "brier_raw": 0.1753340186477506,
+        "brier_calibrated_cv": 0.17446912200216172,
+        "used": 0.0
+      }
+    }
+  },
+  "test": {
+    "n": 1897,
+    "base_rate": 0.3742751713231418,
+    "roc_auc": 0.8178447263191618,
+    "pr_auc": 0.7417993699496955,
+    "brier": 0.16446239187788766,
+    "log_loss": 0.49848093092373885,
+    "capture_at_10": 0.2323943661971831,
+    "capture_at_20": 0.428169014084507,
+    "capture_at_30": 0.5816901408450704,
+    "capture_ceiling_at_20": 0.5343661971830986,
+    "lift_at_20": 2.140845070422535
+  },
+  "gains_test": [
+    {
+      "share": 0.05,
+      "capture": 0.11971830985915492
+    },
+    {
+      "share": 0.1,
+      "capture": 0.2323943661971831
+    },
+    {
+      "share": 0.15,
+      "capture": 0.33661971830985915
+    },
+    {
+      "share": 0.2,
+      "capture": 0.428169014084507
+    },
+    {
+      "share": 0.25,
+      "capture": 0.5084507042253521
+    },
+    {
+      "share": 0.3,
+      "capture": 0.5816901408450704
+    },
+    {
+      "share": 0.35,
+      "capture": 0.643661971830986
+    },
+    {
+      "share": 0.4,
+      "capture": 0.6985915492957746
+    },
+    {
+      "share": 0.45,
+      "capture": 0.752112676056338
+    },
+    {
+      "share": 0.5,
+      "capture": 0.7887323943661971
+    },
+    {
+      "share": 0.55,
+      "capture": 0.8323943661971831
+    },
+    {
+      "share": 0.6,
+      "capture": 0.8619718309859155
+    },
+    {
+      "share": 0.65,
+      "capture": 0.8845070422535212
+    },
+    {
+      "share": 0.7,
+      "capture": 0.9183098591549296
+    },
+    {
+      "share": 0.75,
+      "capture": 0.9450704225352112
+    },
+    {
+      "share": 0.8,
+      "capture": 0.9661971830985916
+    },
+    {
+      "share": 0.85,
+      "capture": 0.9788732394366197
+    },
+    {
+      "share": 0.9,
+      "capture": 0.9887323943661972
+    },
+    {
+      "share": 0.95,
+      "capture": 0.9943661971830986
+    },
+    {
+      "share": 1.0,
+      "capture": 1.0
+    }
+  ],
+  "calibration_test": [
+    {
+      "bin_low": 0.0,
+      "bin_high": 0.1,
+      "mean_predicted": 0.06363543078422902,
+      "observed_rate": 0.05128205128205128,
+      "count": 273
+    },
+    {
+      "bin_low": 0.1,
+      "bin_high": 0.2,
+      "mean_predicted": 0.15106182444085137,
+      "observed_rate": 0.17094017094017094,
+      "count": 351
+    },
+    {
+      "bin_low": 0.2,
+      "bin_high": 0.30000000000000004,
+      "mean_predicted": 0.2504842477160955,
+      "observed_rate": 0.22666666666666666,
+      "count": 300
+    },
+    {
+      "bin_low": 0.30000000000000004,
+      "bin_high": 0.4,
+      "mean_predicted": 0.3464706205471955,
+      "observed_rate": 0.3333333333333333,
+      "count": 222
+    },
+    {
+      "bin_low": 0.4,
+      "bin_high": 0.5,
+      "mean_predicted": 0.44978406432505924,
+      "observed_rate": 0.4506172839506173,
+      "count": 162
+    },
+    {
+      "bin_low": 0.5,
+      "bin_high": 0.6000000000000001,
+      "mean_predicted": 0.5556547592416936,
+      "observed_rate": 0.5333333333333333,
+      "count": 120
+    },
+    {
+      "bin_low": 0.6000000000000001,
+      "bin_high": 0.7000000000000001,
+      "mean_predicted": 0.6528785822464247,
+      "observed_rate": 0.6417910447761194,
+      "count": 134
+    },
+    {
+      "bin_low": 0.7000000000000001,
+      "bin_high": 0.8,
+      "mean_predicted": 0.7528920621832954,
+      "observed_rate": 0.6964285714285714,
+      "count": 112
+    },
+    {
+      "bin_low": 0.8,
+      "bin_high": 0.9,
+      "mean_predicted": 0.8477701898385712,
+      "observed_rate": 0.8364779874213837,
+      "count": 159
+    },
+    {
+      "bin_low": 0.9,
+      "bin_high": 1.0,
+      "mean_predicted": 0.9263656829784914,
+      "observed_rate": 0.9375,
+      "count": 64
+    }
+  ],
+  "leakage_impact": {
+    "with_leaky": {
+      "roc_auc": 0.9837619238724415,
+      "capture_at_20": 0.5322338830584707,
+      "features": [
+        "total_visits",
+        "total_time_spent_on_website",
+        "page_views_per_visit",
+        "asym_activity_score",
+        "asym_profile_score",
+        "lead_origin",
+        "lead_source",
+        "do_not_email",
+        "last_activity",
+        "country",
+        "specialization",
+        "how_did_you_hear",
+        "current_occupation",
+        "what_matters_most",
+        "tags",
+        "lead_quality",
+        "lead_profile",
+        "city",
+        "asym_activity_index",
+        "asym_profile_index",
+        "free_interview_guide",
+        "last_notable_activity"
+      ]
+    },
+    "without_leaky": {
+      "roc_auc": 0.794555050138315,
+      "capture_at_20": 0.4122938530734633,
+      "features": [
+        "total_visits",
+        "total_time_spent_on_website",
+        "page_views_per_visit",
+        "lead_origin",
+        "lead_source",
+        "do_not_email",
+        "country",
+        "specialization",
+        "how_did_you_hear",
+        "current_occupation",
+        "what_matters_most",
+        "city",
+        "free_interview_guide"
+      ]
+    }
+  }
+}

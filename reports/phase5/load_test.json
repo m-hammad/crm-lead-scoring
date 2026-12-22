@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-17T01:53:03+00:00",
+  "endpoint": "POST /v1/score",
+  "host": "http://localhost:8000",
+  "users": 20,
+  "spawn_rate": 10,
+  "duration_seconds": 60,
+  "tenant": "client-a",
+  "leads_available": 4415,
+  "api_workers": 2,
+  "results": {
+    "requests": 1368,
+    "failures": 0,
+    "failure_rate": 0.0,
+    "requests_per_second": 24.1,
+    "seconds_with_requests": 56.8,
+    "p50_ms": 750.0,
+    "p95_ms": 1300.0,
+    "p99_ms": 2800.0,
+    "average_ms": 820.7,
+    "max_ms": 3152
+  },
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "logical_cpus": 8,
+    "python": "3.12.15",
+    "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+    "physical_cores": 4,
+    "memory_gb": 15.9,
+    "docker": {
+      "cpus": 8,
+      "memory_gb": 7.7,
+      "server_version": "29.10.1",
+      "operating_system": "Docker Desktop"
+    }
+  },
+  "locust_exit_code": 0
+}

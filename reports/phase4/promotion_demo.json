@@ -1,0 +1,199 @@
+{
+  "generated_at": "2026-12-19T03:27:04+00:00",
+  "scope": "global",
+  "gate": {
+    "metric": "capture_at_20",
+    "min_improvement": 0.005,
+    "max_brier_increase": 0.005
+  },
+  "champion_at_start": "1",
+  "champion_at_end": "3",
+  "steps": [
+    {
+      "step": "1. Simulate an early champion trained on 5% of today's labeled leads (forced)",
+      "id": 2,
+      "scope": "global",
+      "action": "manual",
+      "accepted": true,
+      "challenger_version": "2",
+      "champion_before": "1",
+      "champion_after": "2",
+      "reasons": [
+        "capture_at_20 changed by -0.0405 (0.4123 -> 0.3718); at least +0.0050 is required.",
+        "Brier score worsened by +0.0217; at most +0.0050 is allowed.",
+        "The gate rejected it, but it was promoted anyway because --force was used."
+      ],
+      "metrics": {
+        "decided_on": "validation",
+        "held_out_leads": 1784,
+        "gate_passed": false,
+        "champion": {
+          "n": 1784,
+          "base_rate": 0.37387892376681614,
+          "roc_auc": 0.794555050138315,
+          "pr_auc": 0.7086731393655884,
+          "brier": 0.1753340186477506,
+          "log_loss": 0.5248105119571586,
+          "capture_at_10": 0.2383808095952024,
+          "capture_at_20": 0.4122938530734633,
+          "capture_at_30": 0.5502248875562219,
+          "capture_ceiling_at_20": 0.5349325337331334,
+          "lift_at_20": 2.0614692653673163
+        },
+        "challenger": {
+          "n": 1784,
+          "base_rate": 0.37387892376681614,
+          "roc_auc": 0.7254606805818219,
+          "pr_auc": 0.6364373118584302,
+          "brier": 0.19702329684262113,
+          "log_loss": 0.5784007298237455,
+          "capture_at_10": 0.2143928035982009,
+          "capture_at_20": 0.37181409295352325,
+          "capture_at_30": 0.49025487256371814,
+          "capture_ceiling_at_20": 0.5349325337331334,
+          "lift_at_20": 1.8590704647676162
+        },
+        "challenger_kind": "logreg",
+        "train_fraction": 0.05,
+        "label_noise": 0.0,
+        "data_source": "synthetic"
+      },
+      "note": "Demo step 1",
+      "created_at": "2026-12-19T03:27:01.321234+00:00"
+    },
+    {
+      "step": "2. Retrain on all labeled data (gate decides)",
+      "id": 3,
+      "scope": "global",
+      "action": "gate",
+      "accepted": true,
+      "challenger_version": "3",
+      "champion_before": "2",
+      "champion_after": "3",
+      "reasons": [
+        "capture_at_20 improved by +0.0405 (0.3718 -> 0.4123).",
+        "Brier score changed by -0.0217 (within tolerance)."
+      ],
+      "metrics": {
+        "decided_on": "validation",
+        "held_out_leads": 1784,
+        "gate_passed": true,
+        "champion": {
+          "n": 1784,
+          "base_rate": 0.37387892376681614,
+          "roc_auc": 0.7254606805818219,
+          "pr_auc": 0.6364373118584302,
+          "brier": 0.19702329684262113,
+          "log_loss": 0.5784007298237455,
+          "capture_at_10": 0.2143928035982009,
+          "capture_at_20": 0.37181409295352325,
+          "capture_at_30": 0.49025487256371814,
+          "capture_ceiling_at_20": 0.5349325337331334,
+          "lift_at_20": 1.8590704647676162
+        },
+        "challenger": {
+          "n": 1784,
+          "base_rate": 0.37387892376681614,
+          "roc_auc": 0.794555050138315,
+          "pr_auc": 0.7086731393655884,
+          "brier": 0.1753340186477506,
+          "log_loss": 0.5248105119571586,
+          "capture_at_10": 0.2383808095952024,
+          "capture_at_20": 0.4122938530734633,
+          "capture_at_30": 0.5502248875562219,
+          "capture_ceiling_at_20": 0.5349325337331334,
+          "lift_at_20": 2.0614692653673163
+        },
+        "challenger_kind": "lightgbm",
+        "train_fraction": 1.0,
+        "label_noise": 0.0,
+        "data_source": "synthetic"
+      },
+      "note": "Demo step 2",
+      "created_at": "2026-12-19T03:27:02.652178+00:00"
+    },
+    {
+      "step": "3. Retrain on corrupted labels (30% flipped) (gate decides)",
+      "id": 4,
+      "scope": "global",
+      "action": "gate",
+      "accepted": false,
+      "challenger_version": "4",
+      "champion_before": "3",
+      "champion_after": "3",
+      "reasons": [
+        "capture_at_20 changed by -0.0240 (0.4123 -> 0.3883); at least +0.0050 is required.",
+        "Brier score worsened by +0.0130; at most +0.0050 is allowed."
+      ],
+      "metrics": {
+        "decided_on": "validation",
+        "held_out_leads": 1784,
+        "gate_passed": false,
+        "champion": {
+          "n": 1784,
+          "base_rate": 0.37387892376681614,
+          "roc_auc": 0.794555050138315,
+          "pr_auc": 0.7086731393655884,
+          "brier": 0.1753340186477506,
+          "log_loss": 0.5248105119571586,
+          "capture_at_10": 0.2383808095952024,
+          "capture_at_20": 0.4122938530734633,
+          "capture_at_30": 0.5502248875562219,
+          "capture_ceiling_at_20": 0.5349325337331334,
+          "lift_at_20": 2.0614692653673163
+        },
+        "challenger": {
+          "n": 1784,
+          "base_rate": 0.37387892376681614,
+          "roc_auc": 0.7520123107649399,
+          "pr_auc": 0.6684255180664811,
+          "brier": 0.18833158349545467,
+          "log_loss": 0.5592670794670197,
+          "capture_at_10": 0.21739130434782608,
+          "capture_at_20": 0.38830584707646176,
+          "capture_at_30": 0.5232383808095952,
+          "capture_ceiling_at_20": 0.5349325337331334,
+          "lift_at_20": 1.9415292353823088
+        },
+        "challenger_kind": "lightgbm",
+        "train_fraction": 1.0,
+        "label_noise": 0.3,
+        "data_source": "synthetic"
+      },
+      "note": "Demo step 3",
+      "created_at": "2026-12-19T03:27:04.130412+00:00"
+    },
+    {
+      "step": "4. Roll back the last promotion",
+      "id": 5,
+      "scope": "global",
+      "action": "rollback",
+      "accepted": true,
+      "challenger_version": null,
+      "champion_before": "3",
+      "champion_after": "2",
+      "reasons": [
+        "Rolled back from version 3 to version 2, the champion before promotion #3."
+      ],
+      "metrics": null,
+      "note": "Demo step 4",
+      "created_at": "2026-12-19T03:27:04.156199+00:00"
+    },
+    {
+      "step": "5. Restore version 3 manually",
+      "id": 6,
+      "scope": "global",
+      "action": "manual",
+      "accepted": true,
+      "challenger_version": "3",
+      "champion_before": "2",
+      "champion_after": "3",
+      "reasons": [
+        "Version 3 promoted manually; the gate was not applied."
+      ],
+      "metrics": null,
+      "note": "Demo step 5",
+      "created_at": "2026-12-19T03:27:04.166529+00:00"
+    }
+  ]
+}

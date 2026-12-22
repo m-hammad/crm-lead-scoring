@@ -1,0 +1,69 @@
+{
+  "data_source": "synthetic",
+  "tenants": [
+    {
+      "tenant": "client-a",
+      "name": "Client A (simulated)",
+      "leads": 4415,
+      "conversion_rate": 0.3805,
+      "top_origins": {
+        "Landing Page Submission": 0.877,
+        "API": 0.116,
+        "Lead Import": 0.003
+      },
+      "top_sources": {
+        "Google": 0.429,
+        "Direct Traffic": 0.428,
+        "Organic Search": 0.081
+      }
+    },
+    {
+      "tenant": "client-b",
+      "name": "Client B (simulated)",
+      "leads": 3205,
+      "conversion_rate": 0.3123,
+      "top_origins": {
+        "API": 0.825,
+        "Landing Page Submission": 0.165,
+        "Lead Import": 0.005
+      },
+      "top_sources": {
+        "Olark Chat": 0.432,
+        "Google": 0.236,
+        "Organic Search": 0.195
+      }
+    },
+    {
+      "tenant": "client-c",
+      "name": "Client C (simulated)",
+      "leads": 1470,
+      "conversion_rate": 0.5612,
+      "top_origins": {
+        "Lead Add Form": 0.441,
+        "Landing Page Submission": 0.301,
+        "API": 0.237
+      },
+      "top_sources": {
+        "Reference": 0.333,
+        "Google": 0.212,
+        "Direct Traffic": 0.131
+      }
+    },
+    {
+      "tenant": "client-d",
+      "name": "Client D, new (simulated)",
+      "leads": 150,
+      "conversion_rate": 0.3933,
+      "top_origins": {
+        "Landing Page Submission": 0.593,
+        "API": 0.367,
+        "Lead Add Form": 0.04
+      },
+      "top_sources": {
+        "Google": 0.36,
+        "Direct Traffic": 0.26,
+        "Olark Chat": 0.213
+      }
+    }
+  ]
+}

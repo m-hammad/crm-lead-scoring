@@ -1,0 +1,168 @@
+{
+  "tenant": "client-a",
+  "new_leads": 600,
+  "with_outcomes": true,
+  "drift": {
+    "origin_weights": {
+      "API": 0.6,
+      "Landing Page Submission": 0.35,
+      "Lead Add Form": 0.04,
+      "Lead Import": 0.01
+    },
+    "source_weights": {
+      "Olark Chat": 0.4,
+      "Facebook": 0.2,
+      "Google": 0.15,
+      "Direct Traffic": 0.15,
+      "Organic Search": 0.1
+    },
+    "time_multiplier": 2.5,
+    "visits_multiplier": 1.5,
+    "engagement_effect": -0.5
+  },
+  "new_leads_conversion_rate": 0.39,
+  "new_leads_mean_score": 0.4896548912369294,
+  "model": {
+    "scope": "global",
+    "version": "3"
+  },
+  "run": {
+    "id": 17,
+    "tenant_id": 1,
+    "model_scope": "global",
+    "model_version": "3",
+    "status": "drift",
+    "n_reference": 2000,
+    "n_current": 600,
+    "drift_share": 0.46153846153846156,
+    "drifted_columns": [
+      "total_visits",
+      "total_time_spent_on_website",
+      "page_views_per_visit",
+      "lead_origin",
+      "lead_source",
+      "free_interview_guide"
+    ],
+    "report_path": "drift/client-a/20261217T012422.html",
+    "summary": {
+      "reference": "client-a training leads",
+      "threshold": 0.3,
+      "columns": [
+        {
+          "column": "total_visits",
+          "method": "Wasserstein distance (normed)",
+          "score": 0.20606503405394955,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        {
+          "column": "total_time_spent_on_website",
+          "method": "Wasserstein distance (normed)",
+          "score": 1.3790946025079236,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        {
+          "column": "page_views_per_visit",
+          "method": "Wasserstein distance (normed)",
+          "score": 0.2883471819018584,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        {
+          "column": "lead_origin",
+          "method": "Jensen-Shannon distance",
+          "score": 0.39568556259580234,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        {
+          "column": "lead_source",
+          "method": "Jensen-Shannon distance",
+          "score": 0.45190922691175534,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        {
+          "column": "do_not_email",
+          "method": "Jensen-Shannon distance",
+          "score": 0.003759528104921663,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        {
+          "column": "country",
+          "method": "Jensen-Shannon distance",
+          "score": 0.04890618611306473,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        {
+          "column": "specialization",
+          "method": "Jensen-Shannon distance",
+          "score": 0.05943280766293893,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        {
+          "column": "how_did_you_hear",
+          "method": "Jensen-Shannon distance",
+          "score": 0.07380337955446678,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        {
+          "column": "current_occupation",
+          "method": "Jensen-Shannon distance",
+          "score": 0.019439153873413488,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        {
+          "column": "what_matters_most",
+          "method": "Jensen-Shannon distance",
+          "score": 0.027623716020724113,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        {
+          "column": "city",
+          "method": "Jensen-Shannon distance",
+          "score": 0.03810885860971287,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        {
+          "column": "free_interview_guide",
+          "method": "Jensen-Shannon distance",
+          "score": 0.16520067447289732,
+          "threshold": 0.1,
+          "drifted": true
+        }
+      ],
+      "performance": {
+        "labeled_leads": 600,
+        "reference_capture_at_20": 0.428169014084507,
+        "status": "alert",
+        "capture_at_20": 0.2777777777777778,
+        "base_rate": 0.39,
+        "capture_ceiling_at_20": 0.5128205128205129,
+        "alert_below": 0.32816901408450705
+      }
+    },
+    "created_at": "2026-12-17T01:24:22.866742+00:00"
+  },
+  "alerts": [
+    {
+      "kind": "data_drift",
+      "severity": "warning",
+      "message": "46% of the model's input columns drifted (6 of 13: total_visits, total_time_spent_on_website, page_views_per_visit, lead_origin, lead_source, free_interview_guide). The alert threshold is 30%."
+    },
+    {
+      "kind": "performance",
+      "severity": "critical",
+      "message": "Capture@20% on 600 newly labeled leads is 27.8%, below the alert level of 32.8% (the model reached 42.8% on its test set)."
+    }
+  ],
+  "generated_at": "2026-12-17T01:24:27+00:00"
+}

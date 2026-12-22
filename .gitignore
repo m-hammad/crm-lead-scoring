@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Secrets and local config
+.env
+
+# Data: raw data is never committed (see data/README.md)
+data/*
+!data/README.md
+
+# Model artifacts and local MLflow files
+artifacts/
+mlruns/
+mlartifacts/
+*.db
+
+# Generated drift HTML reports are large; summaries are kept
+reports/drift/**/*.html
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

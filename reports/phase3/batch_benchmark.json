@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-12-17T01:32:37+00:00",
+  "data_source": "synthetic",
+  "leads": 10000,
+  "chunk_size": 500,
+  "chunks": 20,
+  "mode": "RQ worker (queued through Redis)",
+  "database": "postgresql",
+  "runs": [
+    {
+      "run": "first run",
+      "status": "succeeded",
+      "job_runs": 1,
+      "wall_seconds": 19.26,
+      "worker_seconds": 12.48,
+      "leads_per_second": 801.2,
+      "predictions_after_run": 10000,
+      "model": "global v3",
+      "retries": null
+    },
+    {
+      "run": "same job again",
+      "status": "succeeded",
+      "job_runs": 2,
+      "wall_seconds": 20.34,
+      "worker_seconds": 13.23,
+      "leads_per_second": 756.0,
+      "predictions_after_run": 10000,
+      "model": "global v3",
+      "retries": null
+    }
+  ],
+  "duplicates_created_by_repeat": 0,
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+    "logical_cpus": 8,
+    "memory_gb": 7.7,
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "in_container": true
+  }
+}

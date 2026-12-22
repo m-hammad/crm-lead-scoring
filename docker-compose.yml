@@ -1,0 +1,187 @@
+# Lead scoring: scoring API, batch worker, monitoring scheduler, MLflow, PostgreSQL, Redis
+# and the demo CRM.
+#
+#   uv run leadscore init-env    once: creates .env with new random keys (never printed)
+#   docker compose up            the first start builds the images, trains and scores (minutes)
+#
+# Then: CRM http://localhost:8080 · API docs http://localhost:8000/docs · MLflow http://localhost:5000
+# Ports are bound to 127.0.0.1 only. One-off commands: docker compose run --rm tools leadscore --help
+
+name: leadscore
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/app.Dockerfile
+  image: leadscore-app:latest
+  # Optional tuning settings from .env (bands, gate margins, drift threshold...) reach the
+  # Python services this way; the entries below set the service addresses.
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://leadscore:${POSTGRES_PASSWORD:?Create .env first by running uv run leadscore init-env}@postgres:5432/leadscore
+    REDIS_URL: redis://redis:6379/0
+    MODEL_STORE: mlflow
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    # Fail fast when MLflow is down (the API keeps serving its cached models meanwhile).
+    MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
+    MLFLOW_HTTP_REQUEST_BACKOFF_FACTOR: "1"
+    MLFLOW_HTTP_REQUEST_TIMEOUT: "10"
+    API_BASE_URL: http://api:8000
+    DATA_PATH: /app/data/raw/Leads.csv
+    SYNTHETIC_DATA_PATH: /app/data/raw/synthetic_leads.csv
+    ARTIFACTS_DIR: /app/artifacts
+    REPORTS_DIR: /app/reports
+  volumes:
+    - ./data:/app/data
+    - ./reports:/app/reports
+    - model-cache:/app/artifacts
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: leadscore
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first by running uv run leadscore init-env}
+      POSTGRES_DB: leadscore
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-mlflow.sql:/docker-entrypoint-initdb.d/10-mlflow.sql:ro
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leadscore -d leadscore"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # The queue only holds job hand-offs; job state lives in PostgreSQL. No persistence needed.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: docker/mlflow.Dockerfile
+    image: leadscore-mlflow:3.18.1
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first by running uv run leadscore init-env}
+    # Tracking data and the model registry in PostgreSQL; model files in the mlartifacts volume,
+    # uploaded and downloaded through the server (--serve-artifacts). --allowed-hosts adds the
+    # Compose service name to MLflow's Host-header check (it only allows localhost by default).
+    command:
+      - sh
+      - -c
+      - >-
+        exec mlflow server --host 0.0.0.0 --port 5000 --workers 2
+        --backend-store-uri "postgresql+psycopg://leadscore:$${POSTGRES_PASSWORD}@postgres:5432/mlflow"
+        --serve-artifacts --artifacts-destination /mlartifacts
+        --allowed-hosts "mlflow,mlflow:5000,localhost,localhost:*,127.0.0.1,127.0.0.1:*"
+    volumes:
+      - mlartifacts:/mlartifacts
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
+  # Runs once per "docker compose up": database migrations, then seeding, training, scoring and
+  # a first monitoring run. Every step is skipped when its result already exists.
+  bootstrap:
+    <<: *app
+    command: ["sh", "-c", "alembic upgrade head && leadscore bootstrap"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ["uvicorn", "leadscore.api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    <<: *app
+    command: ["rq", "worker", "leadscore", "--url", "redis://redis:6379/0"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    <<: *app
+    command: ["leadscore", "scheduler"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+
+  # The CRM starts right away and talks only to the API. Until the first training finishes,
+  # its pages say the API isn't reachable yet.
+  crm:
+    build:
+      context: ./crm
+      target: runtime
+    image: leadscore-crm:latest
+    environment:
+      APP_NAME: Demo CRM
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${CRM_APP_KEY:?Create .env first by running uv run leadscore init-env}
+      APP_URL: http://localhost:8080
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      LEADSCORE_API_URL: http://api:8000
+      TENANT_API_KEYS: ${TENANT_API_KEYS}
+      ADMIN_API_KEY: ${ADMIN_API_KEY}
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  # Command-line tools against the running stack, e.g.
+  #   docker compose run --rm tools leadscore promotion-demo
+  tools:
+    <<: *app
+    profiles: ["tools"]
+    command: ["leadscore", "--help"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  mlartifacts:
+  model-cache:
