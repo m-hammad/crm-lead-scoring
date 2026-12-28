@@ -16,8 +16,10 @@ rings were added afterwards. The wait in the job queue is cut; the rescore itsel
 The CRM's "(simulated)" labels were hidden for the recording: the companies and the leads are
 simulated.*
 
-**[Watch the video](docs/demo.mp4)** (1:44): more of the app and of the code behind it, recorded the
-same way.
+**Video** (1:44, also as a [file](docs/demo.mp4)): more of the app and of the code behind it, recorded
+the same way.
+
+https://github.com/user-attachments/assets/2c1755e7-5f89-4bb5-8e2e-a5a4589d19f4
 
 ## What it does
 
