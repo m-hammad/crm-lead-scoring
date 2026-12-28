@@ -9,10 +9,15 @@ when a company's leads change.
 > real clients or users. The leads are synthetic unless you download the public Kaggle dataset
 > yourself. See [What is simulated](#what-is-simulated).
 
-<!-- Demo GIF placeholder. Record docs/images/demo.gif: the lead list, a lead page with its
-reasons, "Rescore all leads" with its progress bar, and the Monitoring page with the drift
-alerts. Then replace this comment and the line below with: ![Demo](docs/images/demo.gif) -->
-*Demo GIF: to be recorded (`docs/images/demo.gif`).*
+![The CRM and the code behind it: the lead list next to the function that scores it, the first lead with its reasons and the line of code that wrote one of them, a rescore of all leads next to the same job in PostgreSQL, and a drift alert with the line that wrote it](docs/images/demo.gif)
+
+*Recorded from the running app and this repository's code. The captions, the window frames and the blue
+rings were added afterwards. The wait in the job queue is cut; the rescore itself plays in real time.
+The CRM's "(simulated)" labels were hidden for the recording: the companies and the leads are
+simulated.*
+
+**[Watch the video](docs/demo.mp4)** (1:44): more of the app and of the code behind it, recorded the
+same way.
 
 ## What it does
 
@@ -44,7 +49,9 @@ alerts. Then replace this comment and the line below with: ![Demo](docs/images/d
   the reasons, rescoring with a progress bar, and a Monitoring page with alerts, drift reports
   and the model history. It stores nothing itself and talks to the API only.
 
-Screenshot placeholder: the lead page with its three reasons (`docs/images/lead-page.png`).
+![Lead page in the demo CRM: a 96.5% chance to convert, the Hot band, and the three reasons behind the score](docs/images/lead-page.png)
+
+*A lead page in the demo CRM, with the three reasons behind the score. The lead is synthetic.*
 
 ## What is simulated
 
